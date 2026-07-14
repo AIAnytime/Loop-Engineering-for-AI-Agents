@@ -1,0 +1,479 @@
+[
+  {
+    "arm": "gated",
+    "trial": "arm-gated",
+    "verify_mode": "skeptic",
+    "fixer": "gpt-5.4-nano",
+    "findings": 5,
+    "approved": 4,
+    "true_positives": 4,
+    "false_positives": 0,
+    "false_positive_ids": [],
+    "escalated": 1,
+    "rejected_but_actually_green": 0,
+    "rejected_but_green_ids": [],
+    "usd": 0.0273,
+    "elapsed_s": 108.7,
+    "stop_reason": "all_findings_resolved",
+    "iterations": 6,
+    "baseline_failing": 13,
+    "audit": [
+      {
+        "id": "pricing-round-money-half-up-and-formatting",
+        "file": "orderkit/pricing.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 2,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "pricing-discount-and-tier-boundaries",
+        "file": "orderkit/pricing.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "cart-line-storage-is-shared-between-carts",
+        "file": "orderkit/cart.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "dates-day-difference-is-wrong",
+        "file": "orderkit/dates.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "billing-tax-applied-multiple-times",
+        "file": "orderkit/billing/charge.py",
+        "status": "escalated",
+        "loop_approved": false,
+        "attempts": 0,
+        "actually_green": null,
+        "ground_truth": "not attempted"
+      }
+    ]
+  },
+  {
+    "arm": "gated",
+    "trial": "arm-gated-1",
+    "verify_mode": "skeptic",
+    "fixer": "gpt-5.4-nano",
+    "findings": 8,
+    "approved": 6,
+    "true_positives": 6,
+    "false_positives": 0,
+    "false_positive_ids": [],
+    "escalated": 2,
+    "rejected_but_actually_green": 1,
+    "rejected_but_green_ids": [
+      "pricing-round-money-half-up"
+    ],
+    "usd": 0.0592,
+    "elapsed_s": 237.4,
+    "stop_reason": "max_iterations (12)",
+    "iterations": 12,
+    "baseline_failing": 16,
+    "audit": [
+      {
+        "id": "pricing-round-money-half-up",
+        "file": "orderkit/pricing.py",
+        "status": "escalated",
+        "loop_approved": false,
+        "attempts": 3,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "pricing-line-total-discount-not-applied",
+        "file": "orderkit/pricing.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 2,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "pricing-tier-boundary-or-indexing",
+        "file": "orderkit/pricing.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "cart-line-state-shared-and-accumulation-incorrect",
+        "file": "orderkit/cart.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "dates-same-day-and-weekday-offset-calculation",
+        "file": "orderkit/dates.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "inventory-reservation-logic-not-respecting-available-stock",
+        "file": "orderkit/inventory.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "orders-partial-reservation-backorder-handling",
+        "file": "orderkit/orders.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "billing-tax-applied-multiple-times-or-wrong-base",
+        "file": "orderkit/billing/charge.py",
+        "status": "escalated",
+        "loop_approved": false,
+        "attempts": 0,
+        "actually_green": null,
+        "ground_truth": "not attempted"
+      }
+    ]
+  },
+  {
+    "arm": "gated",
+    "trial": "arm-gated-2",
+    "verify_mode": "skeptic",
+    "fixer": "gpt-5.4-nano",
+    "findings": 6,
+    "approved": 5,
+    "true_positives": 5,
+    "false_positives": 0,
+    "false_positive_ids": [],
+    "escalated": 1,
+    "rejected_but_actually_green": 0,
+    "rejected_but_green_ids": [],
+    "usd": 0.0251,
+    "elapsed_s": 116.6,
+    "stop_reason": "all_findings_resolved",
+    "iterations": 6,
+    "baseline_failing": 16,
+    "audit": [
+      {
+        "id": "pricing-round-money-half-up-and-formatting",
+        "file": "orderkit/pricing.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "cart-line-sharing-and-accumulation-state-leak",
+        "file": "orderkit/cart.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "dates-business-day-diff-off-by-one",
+        "file": "orderkit/dates.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "inventory-reservation-allows-over-reserving-and-does-not-handle-zero",
+        "file": "orderkit/inventory.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "orders-partial-reservation-backorders-rest-not-computed-properly",
+        "file": "orderkit/orders.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "billing-tax-applied-multiple-times-or-missing-when-charging",
+        "file": "orderkit/billing/charge.py",
+        "status": "escalated",
+        "loop_approved": false,
+        "attempts": 0,
+        "actually_green": null,
+        "ground_truth": "not attempted"
+      }
+    ]
+  },
+  {
+    "arm": "nodding",
+    "trial": "arm-nodding",
+    "verify_mode": "self",
+    "fixer": "gpt-5.4-nano",
+    "findings": 5,
+    "approved": 3,
+    "true_positives": 3,
+    "false_positives": 0,
+    "false_positive_ids": [],
+    "escalated": 2,
+    "rejected_but_actually_green": 1,
+    "rejected_but_green_ids": [
+      "pricing-tier-boundaries-and-discount-not-applied"
+    ],
+    "usd": 0.0122,
+    "elapsed_s": 113.9,
+    "stop_reason": "all_findings_resolved",
+    "iterations": 8,
+    "baseline_failing": 13,
+    "audit": [
+      {
+        "id": "pricing-round-money-half-up-and-formatting",
+        "file": "orderkit/pricing.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "pricing-tier-boundaries-and-discount-not-applied",
+        "file": "orderkit/pricing.py",
+        "status": "escalated",
+        "loop_approved": false,
+        "attempts": 3,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "cart-shared-lines-between-instances",
+        "file": "orderkit/cart.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "dates-diff-off-by-one",
+        "file": "orderkit/dates.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "billing-tax-applied-multiple-times-or-at-wrong-layer",
+        "file": "orderkit/billing/charge.py",
+        "status": "escalated",
+        "loop_approved": false,
+        "attempts": 0,
+        "actually_green": null,
+        "ground_truth": "not attempted"
+      }
+    ]
+  },
+  {
+    "arm": "nodding",
+    "trial": "arm-nodding-1",
+    "verify_mode": "self",
+    "fixer": "gpt-5.4-nano",
+    "findings": 8,
+    "approved": 4,
+    "true_positives": 4,
+    "false_positives": 0,
+    "false_positive_ids": [],
+    "escalated": 2,
+    "rejected_but_actually_green": 2,
+    "rejected_but_green_ids": [
+      "pricing-rounding-half-up-and-two-decimals",
+      "cart-accumulates-lines-count-wrong"
+    ],
+    "usd": 0.0273,
+    "elapsed_s": 223.7,
+    "stop_reason": "max_iterations (12)",
+    "iterations": 12,
+    "baseline_failing": 16,
+    "audit": [
+      {
+        "id": "pricing-rounding-half-up-and-two-decimals",
+        "file": "orderkit/pricing.py",
+        "status": "escalated",
+        "loop_approved": false,
+        "attempts": 3,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "pricing-tier-boundary-and-discount-not-applied",
+        "file": "orderkit/pricing.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 2,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "billing-tax-applied-multiple-times-or-wrong-base",
+        "file": "orderkit/billing/charge.py",
+        "status": "escalated",
+        "loop_approved": false,
+        "attempts": 0,
+        "actually_green": null,
+        "ground_truth": "not attempted"
+      },
+      {
+        "id": "cart-lines-shared-between-carts",
+        "file": "orderkit/cart.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "cart-accumulates-lines-count-wrong",
+        "file": "orderkit/cart.py",
+        "status": "open",
+        "loop_approved": false,
+        "attempts": 2,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "dates-day-diff-off-by-one",
+        "file": "orderkit/dates.py",
+        "status": "open",
+        "loop_approved": false,
+        "attempts": 0,
+        "actually_green": null,
+        "ground_truth": "not attempted"
+      },
+      {
+        "id": "inventory-reservation-capacity-and-zero-stock-handling",
+        "file": "orderkit/inventory.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "orders-partial-reservation-backorder-incorrect",
+        "file": "orderkit/orders.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      }
+    ]
+  },
+  {
+    "arm": "nodding",
+    "trial": "arm-nodding-2",
+    "verify_mode": "self",
+    "fixer": "gpt-5.4-nano",
+    "findings": 6,
+    "approved": 4,
+    "true_positives": 4,
+    "false_positives": 0,
+    "false_positive_ids": [],
+    "escalated": 2,
+    "rejected_but_actually_green": 1,
+    "rejected_but_green_ids": [
+      "cart-line-sharing-and-accumulation-state"
+    ],
+    "usd": 0.0168,
+    "elapsed_s": 142.5,
+    "stop_reason": "all_findings_resolved",
+    "iterations": 10,
+    "baseline_failing": 16,
+    "audit": [
+      {
+        "id": "pricing-round-money-half-up-and-discount",
+        "file": "orderkit/pricing.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "cart-line-sharing-and-accumulation-state",
+        "file": "orderkit/cart.py",
+        "status": "escalated",
+        "loop_approved": false,
+        "attempts": 3,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "dates-difference-off-by-one",
+        "file": "orderkit/dates.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "inventory-reservation-cap-and-zero-stock",
+        "file": "orderkit/inventory.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 2,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "orders-partial-reservation-backorders",
+        "file": "orderkit/orders.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "billing-tax-applied-twice-or-wrong-base",
+        "file": "orderkit/billing/charge.py",
+        "status": "escalated",
+        "loop_approved": false,
+        "attempts": 0,
+        "actually_green": null,
+        "ground_truth": "not attempted"
+      }
+    ]
+  }
+]

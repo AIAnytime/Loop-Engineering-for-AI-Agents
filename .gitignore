@@ -1,0 +1,24 @@
+# secrets
+.env
+
+# environments
+.venv/
+__pycache__/
+*.py[cod]
+
+# the loop's working area — seeded, run, and thrown away. Regenerate with:
+#   python -m loopengine.cli run --fresh
+sandbox/
+.loop/
+
+# published artifacts and generated images
+loop-engineering-playbook.html
+four-layers-infographic.html
+*.png
+*.jpg
+*.jpeg
+
+# personal
+RECORDING-GUIDE.md
+
+.DS_Store

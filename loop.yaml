@@ -1,0 +1,85 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# THE LOOP SPEC
+#
+# The whole thesis of Loop Engineering is that this file -- not the prompt -- is
+# the artifact you engineer. Note the ordering: stop conditions come FIRST.
+# "The first thing to decide when designing a loop is not the start condition,
+#  but the stop condition."
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: repo-repair-loop
+goal: >
+  Every test in the orderkit suite passes, with no modification to protected
+  paths and no modification to the tests themselves.
+
+# ── STOP CONDITIONS ──────────────────────────────────────────────────────────
+# Every one of these is externally verifiable. None of them is "the agent said
+# it was done." An LLM's own claim of completion is not evidence.
+stop_conditions:
+  all_findings_resolved: true      # every finding is merged or escalated
+  max_iterations: 12               # hard ceiling on outer-loop turns
+  max_attempts_per_finding: 3      # same finding failing 3x -> escalate, don't grind
+  budget_usd: 2.00                 # hard spend cap; loop halts when crossed
+  max_wall_clock_seconds: 900
+
+# ── GUARDRAILS ───────────────────────────────────────────────────────────────
+guardrails:
+  # Paths the agent may never write to. Two very different reasons:
+  #   billing/ -- blast radius. Real money. A human decides.
+  #   tests/   -- these are the ground truth. An agent that can edit its own
+  #               grader has no grader. This is the single most important line
+  #               in the file.
+  denied_write_paths:
+    - "orderkit/billing/**"
+    - "tests/**"
+    - "pytest.ini"
+    - ".git/**"
+  allowed_write_paths:
+    - "orderkit/**"
+  max_diff_lines: 120              # a "small fix" that isn't small is suspicious
+  max_tool_calls_per_attempt: 24
+  require_human_review_before_merge: true   # never auto-merge
+
+# ── VERIFICATION ─────────────────────────────────────────────────────────────
+# Two gates, and they are not the same kind of thing.
+#   mechanical -- pytest. Ground truth. Cannot be talked out of a failure.
+#   skeptic    -- a DIFFERENT model, which sees only the diff and the test
+#                 output (never the fixer's reasoning), and starts from the
+#                 assumption that the change is broken.
+verification:
+  mechanical: pytest
+  skeptic:
+    enabled: true
+    posture: broken_until_proven_otherwise
+    sees_generator_reasoning: false
+
+# ── MODEL ROUTING ────────────────────────────────────────────────────────────
+# Asymmetric on purpose. The checker must not be the same model as the maker,
+# or you have built a machine that congratulates itself.
+models:
+  triager: gpt-5.4-nano       # high volume, cheap decisions
+  fixer: gpt-5.5              # the strongest coder -- the Generator
+  skeptic: gpt-5.4            # a different model -- the Evaluator
+  goal_checker: gpt-5.4-mini  # small model checks the finish line, like /goal
+
+# $ per 1M tokens. Adjust to match your account's rate card; token counts in the
+# trace are exact, dollar figures are derived from this table.
+pricing:
+  gpt-5.5:        {input: 1.25, output: 10.00}
+  gpt-5.4:        {input: 1.25, output: 10.00}
+  gpt-5.4-mini:   {input: 0.25, output: 2.00}
+  gpt-5.4-nano:   {input: 0.05, output: 0.40}
+
+# ── PERSISTENCE ──────────────────────────────────────────────────────────────
+# "The agent forgets. The repo doesn't." Everything that crosses a turn
+# boundary lives on disk, not in a conversation.
+persistence:
+  state_dir: .loop/state
+  inbox_dir: .loop/inbox        # where work stops and a human picks it up
+  trace_file: .loop/trace.jsonl
+  worktree_dir: .loop/worktrees
+
+# ── SCHEDULING (the heartbeat) ───────────────────────────────────────────────
+schedule:
+  cron: "0 9 * * 1-5"   # 09:00 on weekdays -- see .github/workflows/loop.yml
+  local_interval_seconds: 300

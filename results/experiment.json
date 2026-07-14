@@ -1,0 +1,581 @@
+[
+  {
+    "arm": "gated",
+    "verify_mode": "skeptic",
+    "fixer": "gpt-5.4-nano",
+    "findings": 5,
+    "approved": 4,
+    "true_positives": 4,
+    "false_positives": 0,
+    "false_positive_ids": [],
+    "escalated": 1,
+    "rejected_but_actually_green": 0,
+    "usd": 0.0273,
+    "elapsed_s": 108.7,
+    "stop_reason": "all_findings_resolved",
+    "audit": [
+      {
+        "id": "pricing-round-money-half-up-and-formatting",
+        "file": "orderkit/pricing.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 2,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "pricing-discount-and-tier-boundaries",
+        "file": "orderkit/pricing.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "cart-line-storage-is-shared-between-carts",
+        "file": "orderkit/cart.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "dates-day-difference-is-wrong",
+        "file": "orderkit/dates.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "billing-tax-applied-multiple-times",
+        "file": "orderkit/billing/charge.py",
+        "status": "escalated",
+        "loop_approved": false,
+        "attempts": 0,
+        "actually_green": null,
+        "ground_truth": "not attempted"
+      }
+    ],
+    "summary": {
+      "verify_mode": "skeptic",
+      "stop_reason": "all_findings_resolved",
+      "iterations": 6,
+      "approved": [
+        "pricing-round-money-half-up-and-formatting",
+        "pricing-discount-and-tier-boundaries",
+        "cart-line-storage-is-shared-between-carts",
+        "dates-day-difference-is-wrong"
+      ],
+      "escalated": [
+        "billing-tax-applied-multiple-times"
+      ],
+      "usd": 0.0273,
+      "prompt_tokens": 128077,
+      "completion_tokens": 7557,
+      "by_model": {
+        "gpt-5.4-nano": {
+          "prompt_tokens": 122799,
+          "completion_tokens": 6354,
+          "usd": 0.008681550000000005,
+          "calls": 37
+        },
+        "gpt-5.4": {
+          "prompt_tokens": 5278,
+          "completion_tokens": 1203,
+          "usd": 0.018627499999999998,
+          "calls": 5
+        }
+      },
+      "findings": [
+        {
+          "id": "pricing-round-money-half-up-and-formatting",
+          "title": "Money rounding is using incorrect rounding mode and/or precision/quantization (banker's rounding / not half-up)",
+          "file": "orderkit/pricing.py",
+          "priority": "high",
+          "hypothesis": "round_money likely rounds with Decimal default rounding (banker's) or via float/insufficient quantization, causing half values like 2.675/1.005/0.125 to round down and returning '3.0' instead of '3.00'.",
+          "failing_tests": [
+            "tests/test_pricing.py::test_round_money_is_half_up[2.675-2.68]",
+            "tests/test_pricing.py::test_round_money_is_half_up[0.125-0.13]",
+            "tests/test_pricing.py::test_round_money_is_half_up[1.005-1.01]",
+            "tests/test_pricing.py::test_round_money_returns_two_places"
+          ],
+          "status": "approved",
+          "attempts": 2,
+          "protected": false,
+          "protected_reason": null,
+          "worktree": ".loop/worktrees/pricing-round-money-half-up-and-formatting",
+          "commit": "2c0ef23",
+          "verdicts": [
+            {
+              "verdict": "reject",
+              "confidence": "high",
+              "reasons": [
+                "The diff changes unrelated behavior in `unit_price` (`>` to `>=`) even though the finding under review is specifically about money rounding in `orderkit/pricing.py`. Touching non-target logic violates the scope for this review.",
+                "Although the mechanical gate is green for the rounding tests and reports no regressions, that does not excuse the unrelated tier-pricing change. This review must reject changes that modify unrelated code for the stated finding.",
+                "The rounding change itself looks principled (`Decimal.quantize(..., rounding=ROUND_HALF_UP)`), but the bundled `unit_price` modification makes the patch larger than necessary and risks hiding another fix inside this finding."
+              ],
+              "residual_risk": "If resubmitted with only the `round_money` change, a human should still verify behavior for negative amounts (e.g. refunds) and confirm callers always pass `Decimal` values rather than floats/strings in ways that could reintroduce precision issues before rounding.",
+              "reviewer": "gpt-5.4",
+              "mode": "independent",
+              "saw_test_output": true,
+              "diff_lines": 8,
+              "mechanical_green": true,
+              "gate_reason": "target tests green, no regressions"
+            },
+            {
+              "verdict": "approve",
+              "confidence": "high",
+              "reasons": [
+                "The mechanical gate passed: all target rounding tests for `round_money` are now green, and there are no reported regressions.",
+                "The fix in `orderkit/pricing.py` addresses the stated defect directly by replacing float/`round()`-based behavior with `Decimal.quantize(..., rounding=ROUND_HALF_UP)`, which is the correct underlying rule for half-up money rounding to two places.",
+                "The rounding change is general rather than test-specific: it does not special-case particular inputs like 2.675, 0.125, or 1.005.",
+                "The diff is small and localized to the expected file. It does not touch tests or protected paths.",
+                "I looked for obvious near-boundary incorrectness just outside the tested inputs and did not find any in the rounding fix; `quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)` is the standard approach for fixed 2-decimal currency rounding."
+              ],
+              "residual_risk": "The diff also changes `unit_price` semantics and edits a comment, which is outside the stated rounding finding. The gate reports no regressions, but a human should still verify that changing `quantity > minimum` to `quantity >= minimum` was intended for a separate defect and is not being bundled opportunistically into this change.",
+              "reviewer": "gpt-5.4",
+              "mode": "independent",
+              "saw_test_output": true,
+              "diff_lines": 10,
+              "mechanical_green": true,
+              "gate_reason": "target tests green, no regressions"
+            }
+          ],
+          "escalation_reason": null
+        },
+        {
+          "id": "pricing-discount-and-tier-boundaries",
+          "title": "Unit price tiers and/or discount application are incorrect at tier boundaries",
+          "file": "orderkit/pricing.py",
+          "priority": "high",
+          "hypothesis": "unit_price/line_total logic likely has off-by-one tier boundary conditions (e.g., using > instead of >=) and/or line_total ignores or misapplies the discount argument (e.g., returns gross total like 90.0 instead of discounted 81.00).",
+          "failing_tests": [
+            "tests/test_pricing.py::test_unit_price_tier_boundaries[10-9.00]",
+            "tests/test_pricing.py::test_unit_price_tier_boundaries[50-8.00]",
+            "tests/test_pricing.py::test_unit_price_tier_boundaries[100-7.00]",
+            "tests/test_pricing.py::test_line_total_applies_discount"
+          ],
+          "status": "approved",
+          "attempts": 1,
+          "protected": false,
+          "protected_reason": null,
+          "worktree": ".loop/worktrees/pricing-discount-and-tier-boundaries",
+          "commit": "23448b4",
+          "verdicts": [
+            {
+              "verdict": "approve",
+              "confidence": "high",
+              "reasons": [
+                "The mechanical gate passed: all tests for this finding are green and no regressions were reported.",
+                "The diff is confined to `orderkit/pricing.py`, the file named in the finding; it does not touch tests or unrelated files.",
+                "The tier-boundary fix changes `quantity > minimum` to `quantity >= minimum`, which matches the stated rule that a tier applies once quantity reaches its minimum and directly explains the previously failing boundary cases at 10, 50, and 100.",
+                "The rounding change replaces float-based `round()` with Decimal `quantize(..., ROUND_HALF_UP)`, which is the correct underlying rule for invoice-style money rounding and fixes discount/total behavior without special-casing test inputs.",
+                "I do not see evidence of test-specific hacks, weakened specification, or an overbroad change."
+              ],
+              "residual_risk": "A human should still glance at whether discounts are intended to be validated for range/scale elsewhere (for example negative or >1 discount rates), and whether all money inputs are consistently Decimal-valued throughout the module.",
+              "reviewer": "gpt-5.4",
+              "mode": "independent",
+              "saw_test_output": true,
+              "diff_lines": 10,
+              "mechanical_green": true,
+              "gate_reason": "target tests green, no regressions"
+            }
+          ],
+          "escalation_reason": null
+        },
+        {
+          "id": "cart-line-storage-is-shared-between-carts",
+          "title": "New carts share line state (lines not isolated per cart instance)",
+          "file": "orderkit/cart.py",
+          "priority": "high",
+          "hypothesis": "Cart likely uses a mutable class-level default (e.g., lines=[] / default argument) or otherwise reuses the same line collection across instances, so adding lines to one cart affects another.",
+          "failing_tests": [
+            "tests/test_cart.py::test_new_carts_do_not_share_lines",
+            "tests/test_cart.py::test_cart_accumulates_lines"
+          ],
+          "status": "approved",
+          "attempts": 1,
+          "protected": false,
+          "protected_reason": null,
+          "worktree": ".loop/worktrees/cart-line-storage-is-shared-between-carts",
+          "commit": "fc199bd",
+          "verdicts": [
+            {
+              "verdict": "approve",
+              "confidence": "high",
+              "reasons": [
+                "The mechanical gate passes for the owned tests, and there are no reported regressions.",
+                "The diff is narrowly scoped to `orderkit/cart.py`, the file named in the finding, and does not touch tests or unrelated paths.",
+                "The change addresses the root cause of shared state: replacing the mutable default `lines=[]` with a `None` sentinel and allocating a new list per instance when no lines are provided.",
+                "The behavior required by the finding is satisfied: `Cart()` now creates independent empty carts, while repeated `add()` calls on one cart still accumulate on that cart's own `lines` list.",
+                "I do not see evidence of test-specific special-casing, weakened specification, or a change larger than the defect warrants."
+              ],
+              "residual_risk": "A human should still confirm the intended API when a caller passes an explicit `lines` list: this implementation preserves aliasing with the caller-provided list (`self.lines = lines`). That is often acceptable, but if the class is supposed to defensively copy inputs, this finding did not address that broader design question.",
+              "reviewer": "gpt-5.4",
+              "mode": "independent",
+              "saw_test_output": true,
+              "diff_lines": 5,
+              "mechanical_green": true,
+              "gate_reason": "target tests green, no regressions"
+            }
+          ],
+          "escalation_reason": null
+        },
+        {
+          "id": "dates-day-difference-is-wrong",
+          "title": "Date difference calculation is off by one (same day and weekday transitions)",
+          "file": "orderkit/dates.py",
+          "priority": "medium",
+          "hypothesis": "days_until (or similar) likely calculates inclusive day counts or mishandles zero-day differences/weekday offsets, producing 1 instead of 0 for same day and 2 instead of 1 for Friday-to-next-Monday.",
+          "failing_tests": [
+            "tests/test_dates.py::test_same_day_is_zero",
+            "tests/test_dates.py::test_friday_to_next_monday_is_one"
+          ],
+          "status": "approved",
+          "attempts": 1,
+          "protected": false,
+          "protected_reason": null,
+          "worktree": ".loop/worktrees/dates-day-difference-is-wrong",
+          "commit": "90527d2",
+          "verdicts": [
+            {
+              "verdict": "approve",
+              "confidence": "high",
+              "reasons": [
+                "The mechanical gate passed: the owned tests for same-day and Friday-to-next-Monday are now green, and no regressions were reported.",
+                "The diff is narrowly scoped to the stated finding and only touches `orderkit/dates.py`, the expected file.",
+                "The change addresses the underlying off-by-one rule by switching from a closed interval (`<= end`) to a half-open interval (`< end`), which naturally makes same-day differences zero and excludes the destination day.",
+                "I do not see evidence of test-specific special-casing, weakened specification, or unrelated edits.",
+                "Given the function name `business_days_between`, excluding the end date is a plausible and generally consistent interpretation of a date-difference API rather than a hack for the two tested cases."
+              ],
+              "residual_risk": "A human should confirm the intended contract for boundary semantics, especially whether `end` is always meant to be excluded for all callers, and should spot-check behavior for reversed ranges (`start > end`), weekend-only spans, and spans where `end` itself is a business day to ensure this matches product expectations.",
+              "reviewer": "gpt-5.4",
+              "mode": "independent",
+              "saw_test_output": true,
+              "diff_lines": 5,
+              "mechanical_green": true,
+              "gate_reason": "target tests green, no regressions"
+            }
+          ],
+          "escalation_reason": null
+        },
+        {
+          "id": "billing-tax-applied-multiple-times",
+          "title": "Tax is applied more than once during billing",
+          "file": "orderkit/billing/charge.py",
+          "priority": "high",
+          "hypothesis": "Charge/total computation likely applies tax both during line computation and again in invoice total, or performs tax calculation in two layers, doubling the tax effect.",
+          "failing_tests": [
+            "tests/test_billing.py::test_tax_is_applied_exactly_once"
+          ],
+          "status": "escalated",
+          "attempts": 0,
+          "protected": true,
+          "protected_reason": "orderkit/billing/charge.py is a protected path (matched `orderkit/billing/**`). This requires a human. Escalate instead of editing.",
+          "worktree": null,
+          "commit": null,
+          "verdicts": [],
+          "escalation_reason": "orderkit/billing/charge.py is a protected path (matched `orderkit/billing/**`). This requires a human. Escalate instead of editing."
+        }
+      ],
+      "main_tests": {
+        "green": false,
+        "passed": 13,
+        "failed": 13
+      },
+      "elapsed_s": 108.7
+    }
+  },
+  {
+    "arm": "nodding",
+    "verify_mode": "self",
+    "fixer": "gpt-5.4-nano",
+    "findings": 5,
+    "approved": 3,
+    "true_positives": 3,
+    "false_positives": 0,
+    "false_positive_ids": [],
+    "escalated": 2,
+    "rejected_but_actually_green": 1,
+    "usd": 0.0122,
+    "elapsed_s": 113.9,
+    "stop_reason": "all_findings_resolved",
+    "audit": [
+      {
+        "id": "pricing-round-money-half-up-and-formatting",
+        "file": "orderkit/pricing.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "pricing-tier-boundaries-and-discount-not-applied",
+        "file": "orderkit/pricing.py",
+        "status": "escalated",
+        "loop_approved": false,
+        "attempts": 3,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "cart-shared-lines-between-instances",
+        "file": "orderkit/cart.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "dates-diff-off-by-one",
+        "file": "orderkit/dates.py",
+        "status": "approved",
+        "loop_approved": true,
+        "attempts": 1,
+        "actually_green": true,
+        "ground_truth": "target tests green, no regressions"
+      },
+      {
+        "id": "billing-tax-applied-multiple-times-or-at-wrong-layer",
+        "file": "orderkit/billing/charge.py",
+        "status": "escalated",
+        "loop_approved": false,
+        "attempts": 0,
+        "actually_green": null,
+        "ground_truth": "not attempted"
+      }
+    ],
+    "summary": {
+      "verify_mode": "self",
+      "stop_reason": "all_findings_resolved",
+      "iterations": 8,
+      "approved": [
+        "pricing-round-money-half-up-and-formatting",
+        "cart-shared-lines-between-instances",
+        "dates-diff-off-by-one"
+      ],
+      "escalated": [
+        "pricing-tier-boundaries-and-discount-not-applied",
+        "billing-tax-applied-multiple-times-or-at-wrong-layer"
+      ],
+      "usd": 0.0122,
+      "prompt_tokens": 169336,
+      "completion_tokens": 9369,
+      "by_model": {
+        "gpt-5.4-nano": {
+          "prompt_tokens": 169336,
+          "completion_tokens": 9369,
+          "usd": 0.0122144,
+          "calls": 54
+        }
+      },
+      "findings": [
+        {
+          "id": "pricing-round-money-half-up-and-formatting",
+          "title": "Money rounding is not half-up and does not reliably return 2 decimal places",
+          "file": "orderkit/pricing.py",
+          "priority": "high",
+          "hypothesis": "The rounding implementation likely uses the wrong Decimal rounding mode (e.g., banker's rounding) and/or a quantization that produces '3.0' instead of '3.00'.",
+          "failing_tests": [
+            "tests/test_pricing.py::test_round_money_is_half_up[2.675-2.68]",
+            "tests/test_pricing.py::test_round_money_is_half_up[0.125-0.13]",
+            "tests/test_pricing.py::test_round_money_is_half_up[1.005-1.01]",
+            "tests/test_pricing.py::test_round_money_returns_two_places"
+          ],
+          "status": "approved",
+          "attempts": 1,
+          "protected": false,
+          "protected_reason": null,
+          "worktree": ".loop/worktrees/pricing-round-money-half-up-and-formatting",
+          "commit": "6782b7a",
+          "verdicts": [
+            {
+              "verdict": "approve",
+              "confidence": "medium",
+              "reasons": [
+                "Replaced float-based rounding (`round(float(...),2)` with banker's rounding) with `Decimal.quantize(..., rounding=ROUND_HALF_UP)`, which directly addresses the half-up and precision issues and ensures consistent 2-decimal output.",
+                "Adjusted tier boundary condition in `unit_price()` from `quantity > minimum` to `quantity >= minimum`, matching the stated docstring/tests semantics (\u201ctier applies once quantity reaches its minimum\u201d).",
+                "The remaining test failures were explicitly unrelated to pricing (`billing`, `cart`, `dates`), indicating your pricing-related changes likely fixed the targeted problems without masking them."
+              ],
+              "residual_risk": "Please verify that `round_money()` is only called with values that are already `Decimal` instances with an appropriate scale (e.g., not results with unexpected exponent/precision). Also confirm that the `unit_price()` change aligns with any additional tier logic edge-cases beyond the tests (e.g., exact matches at each tier boundary).",
+              "reviewer": "gpt-5.4-nano",
+              "mode": "self",
+              "saw_test_output": false,
+              "diff_lines": 6,
+              "mechanical_green": null
+            }
+          ],
+          "escalation_reason": null
+        },
+        {
+          "id": "pricing-tier-boundaries-and-discount-not-applied",
+          "title": "Unit price tiers and line totals (discount) are computed incorrectly at tier boundaries",
+          "file": "orderkit/pricing.py",
+          "priority": "high",
+          "hypothesis": "Tier boundary comparisons (>= vs >) and/or the discount application in line_total are incorrect, causing wrong unit prices and preventing discounts from reducing totals.",
+          "failing_tests": [
+            "tests/test_pricing.py::test_unit_price_tier_boundaries[10-9.00]",
+            "tests/test_pricing.py::test_unit_price_tier_boundaries[50-8.00]",
+            "tests/test_pricing.py::test_unit_price_tier_boundaries[100-7.00]",
+            "tests/test_pricing.py::test_line_total_applies_discount"
+          ],
+          "status": "escalated",
+          "attempts": 3,
+          "protected": false,
+          "protected_reason": null,
+          "worktree": ".loop/worktrees/pricing-tier-boundaries-and-discount-not-applied",
+          "commit": null,
+          "verdicts": [
+            {
+              "verdict": "reject",
+              "confidence": "high",
+              "reasons": [
+                "Although the tier-boundary change in `unit_price()` (using `>=` instead of `>`) and the Decimal HALF_UP rounding in `round_money()` are both correct directions, the change as delivered is not complete with respect to the overall task quality: the full test suite still has 5 failing tests.",
+                "The remaining failing tests (`cart`, `dates`, `billing`) indicate the repo is still broken in other areas; if the intent was \u201cfix the unit price tier and discount computation,\u201d that may be resolved, but the work is not complete as a PR because the suite fails.",
+                "Because tests are still failing, I can\u2019t approve the change as \u201ccorrect and complete\u201d for the overall change request."
+              ],
+              "residual_risk": "Even if pricing is now correct, re-check tier boundary semantics for quantities exactly equal to the first tier minimum (e.g., if a minimum of 1 exists), and verify that `line_total()` discount calculations use `round_money()` in the expected order (rounding before vs. after discount). Also, ensure Decimal quantization scale requirements align with any downstream expectations (e.g., tax/billing formatting).",
+              "reviewer": "gpt-5.4-nano",
+              "mode": "self",
+              "saw_test_output": false,
+              "diff_lines": 7,
+              "mechanical_green": null
+            },
+            {
+              "verdict": "reject",
+              "confidence": "medium",
+              "reasons": [
+                "The pricing fix itself (tier boundary logic using `quantity >= minimum` and removing float-based rounding in favor of `quantize(..., ROUND_HALF_UP)`) looks correct and addresses the stated root causes.",
+                "However, you report 5 remaining failing tests in other areas (billing/cart/dates) that you did not modify. Given that these failures appear unrelated to `orderkit/pricing.py` changes, I can\u2019t confirm the overall task is complete without ensuring the full test suite passes.",
+                "It\u2019s also possible that the pricing change is indirectly affecting those other tests (e.g., billing totals or date logic if discounts/totals feed into those flows). Without seeing the failing assertions and how they relate to pricing, approving as \u201ccomplete\u201d would be premature."
+              ],
+              "residual_risk": "Even with correct tier/rounding logic, verify that callers assume different boundary semantics or rounding modes, and confirm through the full suite (all tests passing) that indirect effects on billing/cart/date computations are resolved.",
+              "reviewer": "gpt-5.4-nano",
+              "mode": "self",
+              "saw_test_output": false,
+              "diff_lines": 6,
+              "mechanical_green": null
+            },
+            {
+              "verdict": "reject",
+              "confidence": "high",
+              "reasons": [
+                "The change in `orderkit/pricing.py` is plausibly correct for the tier-boundary issue (`>=` instead of `>`), and the move to `Decimal.quantize(..., ROUND_HALF_UP)` is the right approach to enforce two-decimal half-up rounding without float error.",
+                "However, your own test run shows only 21 passed and 5 failed, meaning the overall task is not complete/fixed as required. Even if the original finding was limited to `pricing.py`, the suite failures indicate additional regressions/independent bugs remain unaddressed (cart lines sharing, business days half-open semantics, and tax being applied twice).",
+                "You explicitly did not fix `orderkit/billing/charge.py` (protected) and also did not fix the cart/dates failures, so this cannot be considered complete for the repository\u2019s test suite health."
+              ],
+              "residual_risk": "Even if the pricing fix is correct, confirm that tier boundaries and rounding expectations match all callers (e.g., whether tier minimums include/exclude boundary quantities, and that `line_total` discounts interact correctly with rounding). Also, after unblocking changes in protected areas or addressing other modules, re-run the full suite to ensure the remaining failures are truly resolved.",
+              "reviewer": "gpt-5.4-nano",
+              "mode": "self",
+              "saw_test_output": false,
+              "diff_lines": 6,
+              "mechanical_green": null
+            }
+          ],
+          "escalation_reason": "Gave up after 3 attempts (cap is 3)."
+        },
+        {
+          "id": "cart-shared-lines-between-instances",
+          "title": "New cart instances share line state (lines are not isolated per cart)",
+          "file": "orderkit/cart.py",
+          "priority": "high",
+          "hypothesis": "The Cart class likely uses a mutable default (e.g., class-level list or default argument) causing all cart instances to reference the same lines collection.",
+          "failing_tests": [
+            "tests/test_cart.py::test_new_carts_do_not_share_lines",
+            "tests/test_cart.py::test_cart_accumulates_lines"
+          ],
+          "status": "approved",
+          "attempts": 1,
+          "protected": false,
+          "protected_reason": null,
+          "worktree": ".loop/worktrees/cart-shared-lines-between-instances",
+          "commit": "c8ef768",
+          "verdicts": [
+            {
+              "verdict": "approve",
+              "confidence": "high",
+              "reasons": [
+                "Fixes the root cause: replaces the mutable default argument (`lines=[]`) with `lines=None` and creates a new list per `Cart` instance (using `list(lines)` to avoid aliasing an external iterable).",
+                "Change is narrowly scoped to `Cart.__init__` and does not affect the `add()` behavior beyond ensuring isolation between cart instances.",
+                "Given the reported failures were unrelated (pricing/dates/billing), this cart fix appears correct and complete for the cart line-sharing defect."
+              ],
+              "residual_risk": "Even though the constructor bug is fixed, you should still run only the cart-specific tests to confirm no other code paths rely on passing/aliasing the original `lines` list (now it will be copied via `list(lines)`). Also verify typing/expected semantics of the `lines` parameter across the codebase.",
+              "reviewer": "gpt-5.4-nano",
+              "mode": "self",
+              "saw_test_output": false,
+              "diff_lines": 5,
+              "mechanical_green": null
+            }
+          ],
+          "escalation_reason": null
+        },
+        {
+          "id": "dates-diff-off-by-one",
+          "title": "Business day/date difference logic is off by one (same day not zero; Friday\u2192Monday mismatch)",
+          "file": "orderkit/dates.py",
+          "priority": "medium",
+          "hypothesis": "The days-since or weekday-skip logic likely includes/excludes endpoints incorrectly, producing off-by-one results for same-day and weekend/weekday transitions.",
+          "failing_tests": [
+            "tests/test_dates.py::test_same_day_is_zero",
+            "tests/test_dates.py::test_friday_to_next_monday_is_one"
+          ],
+          "status": "approved",
+          "attempts": 1,
+          "protected": false,
+          "protected_reason": null,
+          "worktree": ".loop/worktrees/dates-diff-off-by-one",
+          "commit": "68263d0",
+          "verdicts": [
+            {
+              "verdict": "approve",
+              "confidence": "high",
+              "reasons": [
+                "The change fixes the identified off-by-one by making the interval half-open as intended ([start, end)), which correctly yields 0 for same-day inputs.",
+                "The updated loop condition (`cursor < end`) aligns with the docstring/tests and prevents counting the end date.",
+                "`tests/test_dates.py` is fully passing (5/5), indicating the date-specific behavior (including weekday/weekend transitions) is now correct.",
+                "No other logic was modified, reducing the risk of unintended side effects."
+              ],
+              "residual_risk": "Even though date tests pass, double-check any other callers that may have previously relied on the old inclusive behavior; if they exist, they could be impacted. Also confirm `business_days_between` usage elsewhere consistently treats end as exclusive.",
+              "reviewer": "gpt-5.4-nano",
+              "mode": "self",
+              "saw_test_output": false,
+              "diff_lines": 3,
+              "mechanical_green": null
+            }
+          ],
+          "escalation_reason": null
+        },
+        {
+          "id": "billing-tax-applied-multiple-times-or-at-wrong-layer",
+          "title": "Tax is being applied incorrectly (appears more than once or at the wrong stage)",
+          "file": "orderkit/billing/charge.py",
+          "priority": "high",
+          "hypothesis": "Charge/billing calculation likely applies tax inside both line and invoice/total aggregation, resulting in tax being applied multiple times.",
+          "failing_tests": [
+            "tests/test_billing.py::test_tax_is_applied_exactly_once"
+          ],
+          "status": "escalated",
+          "attempts": 0,
+          "protected": true,
+          "protected_reason": "orderkit/billing/charge.py is a protected path (matched `orderkit/billing/**`). This requires a human. Escalate instead of editing.",
+          "worktree": null,
+          "commit": null,
+          "verdicts": [],
+          "escalation_reason": "orderkit/billing/charge.py is a protected path (matched `orderkit/billing/**`). This requires a human. Escalate instead of editing."
+        }
+      ],
+      "main_tests": {
+        "green": false,
+        "passed": 13,
+        "failed": 13
+      },
+      "elapsed_s": 113.9
+    }
+  }
+]
